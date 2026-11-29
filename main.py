@@ -17,6 +17,39 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 
+# Uso azul-bebê como cor principal e repito os tons de azul,
+# verde e areia para combinar os três gráficos.
+azul_bebe = "#A9D8FA"
+azul_destaque = "#659FC9"
+verde_claro = "#B3D5CD"
+verde_destaque = "#79B3A6"
+areia = "#EFC995"
+fundo = "#F5FAFE"
+azul_marinho = "#17374D"
+
+# Defino o mesmo fundo, a mesma fonte e o mesmo estilo de eixos
+# para toda a apresentação.
+estilo_graficos = {
+    "figure.facecolor": fundo,
+    "axes.facecolor": fundo,
+    "axes.edgecolor": "#ADC4D4",
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.spines.left": False,
+    "axes.titlelocation": "left",
+    "axes.titleweight": "bold",
+    "axes.titlesize": 17,
+    "axes.titlepad": 14,
+    "axes.labelcolor": azul_marinho,
+    "axes.labelpad": 10,
+    "font.family": "DejaVu Sans",
+    "text.color": azul_marinho,
+    "xtick.labelcolor": azul_marinho,
+    "xtick.major.size": 0,
+    "xtick.major.pad": 8,
+}
+
+
 # Nesta função faço a leitura do arquivo Excel com o openpyxl
 # e retorno os dados para utilizar no restante do programa.
 def carregar_dados(nome_arquivo):
@@ -106,13 +139,21 @@ def filtrar_pedidos(df):
 def gerar_grafico_faturamento_categoria(df):
     faturamento_por_categoria = df.groupby("categoria")["valor_total"].sum()
 
+    # Uso um azul mais forte na categoria com maior faturamento.
+    maior_valor = faturamento_por_categoria.max()
+    cores_barras = [
+        azul_destaque if valor == maior_valor else azul_bebe
+        for valor in faturamento_por_categoria.values
+    ]
+
     # Crio a figura e uso o index para os nomes das categorias
     # e values para os valores que formam as barras.
     fig, ax = plt.subplots(figsize=(10, 5))
     ax.bar(
         faturamento_por_categoria.index,
         faturamento_por_categoria.values,
-        color="#2E86AB"
+        color=cores_barras,
+        width=0.62
     )
 
     # Defino o título e os nomes dos eixos. Tiro os números da lateral
@@ -128,12 +169,12 @@ def gerar_grafico_faturamento_categoria(df):
     for posicao, valor in enumerate(faturamento_por_categoria.values):
         reais, centavos = f"{valor:,.2f}".split(".")
         rotulo = f"R$ {reais.replace(',', '.')},{centavos}"
-        ax.text(posicao, valor, rotulo, ha="center", va="bottom")
-    ax.margins(y=0.12)
+        ax.text(posicao, valor, rotulo, ha="center", va="bottom", fontweight="bold")
+    ax.margins(y=0.16)
 
     # Ajusto os espaços e salvo o gráfico em PNG antes de exibir,
     # conforme solicitado na atividade.
-    plt.tight_layout()
+    plt.tight_layout(pad=1.5)
     fig.savefig("faturamento_categoria.png", dpi=300, bbox_inches="tight")
 
 
@@ -143,12 +184,20 @@ def gerar_grafico_faturamento_categoria(df):
 def gerar_grafico_quantidade_prato(df):
     quantidade_por_prato = df.groupby("prato")["quantidade"].sum()
 
+    # Destaco com o mesmo tom os pratos empatados em primeiro lugar.
+    maior_quantidade = quantidade_por_prato.max()
+    cores_barras = [
+        verde_destaque if quantidade == maior_quantidade else verde_claro
+        for quantidade in quantidade_por_prato.values
+    ]
+
     # Crio as barras usando os nomes dos pratos e suas quantidades.
     fig, ax = plt.subplots(figsize=(10, 5))
     ax.bar(
         quantidade_por_prato.index,
         quantidade_por_prato.values,
-        color="#3A7D44"
+        color=cores_barras,
+        width=0.62
     )
 
     # Giro os nomes dos pratos para evitar que fiquem sobrepostos.
@@ -162,10 +211,10 @@ def gerar_grafico_quantidade_prato(df):
     # Escrevo a quantidade vendida acima de cada barra e deixo
     # espaço no topo para os rótulos.
     for posicao, quantidade in enumerate(quantidade_por_prato.values):
-        ax.text(posicao, quantidade, f"{quantidade}", ha="center", va="bottom")
-    ax.margins(y=0.12)
+        ax.text(posicao, quantidade, f"{quantidade}", ha="center", va="bottom", fontweight="bold")
+    ax.margins(y=0.16)
 
-    plt.tight_layout()
+    plt.tight_layout(pad=1.5)
 
 
 # Nesta função agrupo as formas de pagamento e conto os pedidos.
@@ -181,25 +230,30 @@ def gerar_grafico_formas_pagamento(df):
         rotulos_pagamento.append(f"{forma_pagamento}\n{quantidade} pedidos")
 
     fig, ax = plt.subplots(figsize=(8, 6))
-    # Deixo o meio aberto e posiciono os percentuais sobre as fatias.
+    # Repito as cores das barras na rosca e separo as fatias
+    # com a cor do fundo.
     ax.pie(
         pedidos_por_pagamento.values,
         labels=rotulos_pagamento,
         autopct="%1.1f%%",
         startangle=90,
         pctdistance=0.79,
-        wedgeprops={"width": 0.42, "edgecolor": "white"}
+        labeldistance=1.12,
+        colors=[azul_bebe, areia, verde_claro, azul_destaque],
+        textprops={"fontsize": 11},
+        wedgeprops={"width": 0.42, "edgecolor": fundo, "linewidth": 3}
     )
     ax.set_title("Formas de pagamento")
 
     # Somo as contagens e mostro o total no espaço central.
     total_pedidos = pedidos_por_pagamento.sum()
-    ax.text(0, 0, f"{total_pedidos}\npedidos", ha="center", va="center", fontsize=14)
+    ax.text(0, 0.05, f"{total_pedidos}", ha="center", va="center", fontsize=28, fontweight="bold")
+    ax.text(0, -0.15, "pedidos", ha="center", va="center", fontsize=11)
 
     # Uso axis("equal") para manter a rosca circular.
     ax.axis("equal")
 
-    plt.tight_layout()
+    plt.tight_layout(pad=1.5)
 
 
 # Aqui inicio o fluxo principal carregando a planilha existente.
@@ -220,13 +274,13 @@ print(f"Quantidade de colunas: {dados_restaurante.shape[1]}")
 dados_restaurante = preparar_dados(dados_restaurante)
 exibir_indicadores(dados_restaurante)
 filtrar_pedidos(dados_restaurante)
-gerar_grafico_faturamento_categoria(dados_restaurante)
-gerar_grafico_quantidade_prato(dados_restaurante)
-gerar_grafico_formas_pagamento(dados_restaurante)
 
-# Depois de criar as três figuras, uso o show() uma vez para abrir
-# os gráficos juntos, sem precisar fechar um para ver o próximo.
-plt.show()
+# Aplico o mesmo estilo aos três gráficos e abro todos juntos.
+with plt.rc_context(estilo_graficos):
+    gerar_grafico_faturamento_categoria(dados_restaurante)
+    gerar_grafico_quantidade_prato(dados_restaurante)
+    gerar_grafico_formas_pagamento(dados_restaurante)
+    plt.show()
 
 # Com essa análise, pude observar que o faturamento total foi de R$ 1.818,10
 # e que o Filé à parmegiana teve o maior faturamento, com R$ 471,90.
