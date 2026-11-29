@@ -1,0 +1,215 @@
+# Atividade Avaliativa - Pandas e Matplotlib
+# Tema 9 - Restaurante e pedidos
+# Aluno: Rômulo Galdino Santos de França
+#
+# Neste trabalho utilizo Python para analisar os pedidos
+# de um restaurante a partir de uma planilha Excel.
+# Utilizo o Pandas para ler, calcular, filtrar e agrupar
+# os dados, e o Matplotlib para apresentar os resultados
+# através de gráficos.
+# O objetivo é identificar o faturamento do restaurante,
+# os pratos mais vendidos, as formas de pagamento mais
+# utilizadas e o ticket médio dos pedidos.
+
+# Aqui importo o Pandas para trabalhar com os dados da planilha
+# e o Matplotlib para criar os gráficos.
+import pandas as pd
+import matplotlib.pyplot as plt
+
+
+# Nesta função faço a leitura do arquivo Excel com o openpyxl
+# e retorno os dados para utilizar no restante do programa.
+def carregar_dados(nome_arquivo):
+    dados = pd.read_excel(nome_arquivo, engine="openpyxl")
+    return dados
+
+
+# Nesta função crio uma cópia dos dados para manter a planilha
+# original sem alterações durante os cálculos.
+def preparar_dados(df):
+    dados = df.copy()
+
+    # Crio a coluna valor_total multiplicando a quantidade
+    # pelo preço unitário de cada prato.
+    dados["valor_total"] = dados["quantidade"] * dados["preco_unitario"]
+    return dados
+
+
+# Nesta função calculo e apresento os cinco indicadores
+# solicitados para analisar os pedidos do restaurante.
+def exibir_indicadores(df):
+    # Uso o sum() para somar o valor de todos os registros
+    # e encontrar o faturamento total do restaurante.
+    faturamento_total = df["valor_total"].sum()
+
+    # Uso o groupby() para reunir os registros do mesmo prato,
+    # o sum() para somar os valores e o sort_values() para ordenar.
+    faturamento_por_prato = (
+        df.groupby("prato")["valor_total"]
+        .sum()
+        .sort_values(ascending=False)
+    )
+
+    # Agrupo as categorias e somo as quantidades vendidas.
+    # Depois ordeno para identificar a categoria mais vendida.
+    quantidade_por_categoria = (
+        df.groupby("categoria")["quantidade"]
+        .sum()
+        .sort_values(ascending=False)
+    )
+
+    # Agrupo as formas de pagamento e uso o count() na coluna pedido
+    # para contar quantos pedidos utilizaram cada forma de pagamento.
+    pedidos_por_pagamento = (
+        df.groupby("forma_pagamento")["pedido"]
+        .count()
+        .sort_values(ascending=False)
+    )
+
+    # Agrupo primeiro pelo código do pedido e somo os valores.
+    # Depois uso o mean() para calcular o ticket médio dos pedidos.
+    ticket_medio = (
+        df.groupby("pedido")["valor_total"]
+        .sum()
+        .mean()
+    )
+
+    print("\nIndicadores do restaurante:")
+    print(f"Faturamento total: R$ {faturamento_total:.2f}")
+    print(
+        f"Prato com maior faturamento: {faturamento_por_prato.index[0]} "
+        f"- R$ {faturamento_por_prato.values[0]:.2f}"
+    )
+    print(
+        f"Categoria mais vendida: {quantidade_por_categoria.index[0]} "
+        f"- {quantidade_por_categoria.values[0]} unidades"
+    )
+    print(
+        f"Forma de pagamento mais usada: {pedidos_por_pagamento.index[0]} "
+        f"- {pedidos_por_pagamento.values[0]} pedidos"
+    )
+    print(f"Ticket médio dos pedidos: R$ {ticket_medio:.2f}")
+
+
+# Nesta função aplico o filtro solicitado para selecionar
+# apenas os pedidos que foram pagos via Pix.
+def filtrar_pedidos(df):
+    pedidos_pix = df[df["forma_pagamento"] == "Pix"]
+
+    print("\nPedidos pagos via Pix:")
+    print(pedidos_pix)
+
+
+# Nesta função agrupo as categorias e somo o valor total de cada uma.
+# Escolhi o gráfico de barras porque ele facilita a comparação
+# do faturamento entre as categorias.
+def gerar_grafico_faturamento_categoria(df):
+    faturamento_por_categoria = (
+        df.groupby("categoria")["valor_total"]
+        .sum()
+    )
+
+    # Crio a figura e uso o index para os nomes das categorias
+    # e values para os valores que formam as barras.
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.bar(
+        faturamento_por_categoria.index,
+        faturamento_por_categoria.values,
+        color="#2E86AB"
+    )
+
+    # Defino o título, os nomes dos eixos e uma grade horizontal
+    # para deixar a leitura dos valores mais clara.
+    ax.set_title("Faturamento por categoria")
+    ax.set_xlabel("Categoria")
+    ax.set_ylabel("Faturamento em R$")
+    ax.grid(axis="y", linestyle="--", alpha=0.4)
+
+    # Ajusto os espaços e salvo o gráfico em PNG antes de exibir,
+    # conforme solicitado na atividade.
+    plt.tight_layout()
+    fig.savefig("faturamento_categoria.png", dpi=300, bbox_inches="tight")
+    plt.show()
+
+
+# Nesta função agrupo os pratos e somo a quantidade vendida de cada um.
+# Escolhi o gráfico de barras porque ele facilita a comparação
+# das quantidades vendidas entre os diferentes pratos.
+def gerar_grafico_quantidade_prato(df):
+    quantidade_por_prato = (
+        df.groupby("prato")["quantidade"]
+        .sum()
+    )
+
+    # Crio as barras usando os nomes dos pratos e suas quantidades.
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.bar(
+        quantidade_por_prato.index,
+        quantidade_por_prato.values,
+        color="#3A7D44"
+    )
+
+    # Giro os nomes dos pratos para evitar que fiquem sobrepostos.
+    ax.set_title("Quantidade vendida por prato")
+    ax.set_xlabel("Prato")
+    ax.set_ylabel("Quantidade vendida")
+    ax.tick_params(axis="x", rotation=45)
+    ax.grid(axis="y", linestyle="--", alpha=0.4)
+
+    plt.tight_layout()
+    plt.show()
+
+
+# Nesta função agrupo as formas de pagamento e conto os pedidos.
+# Escolhi o gráfico de pizza para visualizar a porcentagem
+# de utilização de cada forma de pagamento.
+def gerar_grafico_formas_pagamento(df):
+    pedidos_por_pagamento = (
+        df.groupby("forma_pagamento")["pedido"]
+        .count()
+    )
+
+    # Crio as fatias com os totais de pedidos, identifico cada forma
+    # de pagamento e apresento os percentuais com uma casa decimal.
+    fig, ax = plt.subplots(figsize=(8, 6))
+    ax.pie(
+        pedidos_por_pagamento.values,
+        labels=pedidos_por_pagamento.index,
+        autopct="%1.1f%%",
+        startangle=90
+    )
+    ax.set_title("Formas de pagamento")
+
+    # Uso axis("equal") para manter o gráfico de pizza circular.
+    ax.axis("equal")
+
+    plt.tight_layout()
+    plt.show()
+
+
+# Aqui inicio o fluxo principal carregando a planilha existente.
+dados_restaurante = carregar_dados("romuloGaldinoSantosDeFranca.xlsx")
+
+# Uso o head() para visualizar as cinco primeiras linhas
+# e conferir se os dados foram carregados corretamente.
+print("Primeiras cinco linhas da planilha:")
+print(dados_restaurante.head())
+
+# Uso shape[0] para mostrar a quantidade de registros
+# e shape[1] para mostrar a quantidade de colunas.
+print(f"\nQuantidade de registros: {dados_restaurante.shape[0]}")
+print(f"Quantidade de colunas: {dados_restaurante.shape[1]}")
+
+# Preparo os dados, apresento os indicadores, aplico o filtro
+# de pagamentos via Pix e gero os três gráficos solicitados.
+dados_restaurante = preparar_dados(dados_restaurante)
+exibir_indicadores(dados_restaurante)
+filtrar_pedidos(dados_restaurante)
+gerar_grafico_faturamento_categoria(dados_restaurante)
+gerar_grafico_quantidade_prato(dados_restaurante)
+gerar_grafico_formas_pagamento(dados_restaurante)
+
+# Com essa análise, pude observar que o faturamento total foi de R$ 1.818,10
+# e que o Filé à parmegiana teve o maior faturamento, com R$ 471,90.
+# Analisando os resultados, identifiquei que Pratos principais foi a categoria
+# mais vendida, com 33 unidades, e Pix foi a forma mais usada, com 18 pedidos.
