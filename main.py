@@ -104,10 +104,7 @@ def filtrar_pedidos(df):
 # Escolhi o gráfico de barras porque ele facilita a comparação
 # do faturamento entre as categorias.
 def gerar_grafico_faturamento_categoria(df):
-    faturamento_por_categoria = (
-        df.groupby("categoria")["valor_total"]
-        .sum()
-    )
+    faturamento_por_categoria = df.groupby("categoria")["valor_total"].sum()
 
     # Crio a figura e uso o index para os nomes das categorias
     # e values para os valores que formam as barras.
@@ -136,10 +133,7 @@ def gerar_grafico_faturamento_categoria(df):
 # Escolhi o gráfico de barras porque ele facilita a comparação
 # das quantidades vendidas entre os diferentes pratos.
 def gerar_grafico_quantidade_prato(df):
-    quantidade_por_prato = (
-        df.groupby("prato")["quantidade"]
-        .sum()
-    )
+    quantidade_por_prato = df.groupby("prato")["quantidade"].sum()
 
     # Crio as barras usando os nomes dos pratos e suas quantidades.
     fig, ax = plt.subplots(figsize=(10, 5))
@@ -164,10 +158,7 @@ def gerar_grafico_quantidade_prato(df):
 # Escolhi o gráfico de pizza para visualizar a porcentagem
 # de utilização de cada forma de pagamento.
 def gerar_grafico_formas_pagamento(df):
-    pedidos_por_pagamento = (
-        df.groupby("forma_pagamento")["pedido"]
-        .count()
-    )
+    pedidos_por_pagamento = df.groupby("forma_pagamento")["pedido"].count()
 
     # Crio as fatias com os totais de pedidos, identifico cada forma
     # de pagamento e apresento os percentuais com uma casa decimal.
