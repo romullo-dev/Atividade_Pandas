@@ -115,18 +115,26 @@ def gerar_grafico_faturamento_categoria(df):
         color="#2E86AB"
     )
 
-    # Defino o título, os nomes dos eixos e uma grade horizontal
-    # para deixar a leitura dos valores mais clara.
+    # Defino o título e os nomes dos eixos. Tiro os números da lateral
+    # e a grade porque os valores já aparecem nas barras.
     ax.set_title("Faturamento por categoria")
     ax.set_xlabel("Categoria")
     ax.set_ylabel("Faturamento em R$")
-    ax.grid(axis="y", linestyle="--", alpha=0.4)
+    ax.set_yticks([])
+    ax.grid(False)
+
+    # Escrevo o valor em reais acima de cada barra e deixo
+    # espaço no topo para o rótulo da barra mais alta.
+    for posicao, valor in enumerate(faturamento_por_categoria.values):
+        reais, centavos = f"{valor:,.2f}".split(".")
+        rotulo = f"R$ {reais.replace(',', '.')},{centavos}"
+        ax.text(posicao, valor, rotulo, ha="center", va="bottom")
+    ax.margins(y=0.12)
 
     # Ajusto os espaços e salvo o gráfico em PNG antes de exibir,
     # conforme solicitado na atividade.
     plt.tight_layout()
     fig.savefig("faturamento_categoria.png", dpi=300, bbox_inches="tight")
-    plt.show()
 
 
 # Nesta função agrupo os pratos e somo a quantidade vendida de cada um.
@@ -148,10 +156,16 @@ def gerar_grafico_quantidade_prato(df):
     ax.set_xlabel("Prato")
     ax.set_ylabel("Quantidade vendida")
     ax.tick_params(axis="x", rotation=45)
-    ax.grid(axis="y", linestyle="--", alpha=0.4)
+    ax.set_yticks([])
+    ax.grid(False)
+
+    # Escrevo a quantidade vendida acima de cada barra e deixo
+    # espaço no topo para os rótulos.
+    for posicao, quantidade in enumerate(quantidade_por_prato.values):
+        ax.text(posicao, quantidade, f"{quantidade}", ha="center", va="bottom")
+    ax.margins(y=0.12)
 
     plt.tight_layout()
-    plt.show()
 
 
 # Nesta função agrupo as formas de pagamento e conto os pedidos.
@@ -160,12 +174,16 @@ def gerar_grafico_quantidade_prato(df):
 def gerar_grafico_formas_pagamento(df):
     pedidos_por_pagamento = df.groupby("forma_pagamento")["pedido"].count()
 
-    # Crio as fatias com os totais de pedidos, identifico cada forma
-    # de pagamento e apresento os percentuais com uma casa decimal.
+    # Coloco a quantidade de pedidos junto ao nome de cada forma
+    # de pagamento e mostro o percentual dentro de cada fatia.
+    rotulos_pagamento = []
+    for forma_pagamento, quantidade in pedidos_por_pagamento.items():
+        rotulos_pagamento.append(f"{forma_pagamento}\n{quantidade} pedidos")
+
     fig, ax = plt.subplots(figsize=(8, 6))
     ax.pie(
         pedidos_por_pagamento.values,
-        labels=pedidos_por_pagamento.index,
+        labels=rotulos_pagamento,
         autopct="%1.1f%%",
         startangle=90
     )
@@ -175,7 +193,6 @@ def gerar_grafico_formas_pagamento(df):
     ax.axis("equal")
 
     plt.tight_layout()
-    plt.show()
 
 
 # Aqui inicio o fluxo principal carregando a planilha existente.
@@ -199,6 +216,10 @@ filtrar_pedidos(dados_restaurante)
 gerar_grafico_faturamento_categoria(dados_restaurante)
 gerar_grafico_quantidade_prato(dados_restaurante)
 gerar_grafico_formas_pagamento(dados_restaurante)
+
+# Depois de criar as três figuras, uso o show() uma vez para abrir
+# os gráficos juntos, sem precisar fechar um para ver o próximo.
+plt.show()
 
 # Com essa análise, pude observar que o faturamento total foi de R$ 1.818,10
 # e que o Filé à parmegiana teve o maior faturamento, com R$ 471,90.
