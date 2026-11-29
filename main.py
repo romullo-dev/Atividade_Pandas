@@ -169,8 +169,8 @@ def gerar_grafico_quantidade_prato(df):
 
 
 # Nesta função agrupo as formas de pagamento e conto os pedidos.
-# Escolhi o gráfico de pizza para visualizar a porcentagem
-# de utilização de cada forma de pagamento.
+# Uso a pizza em formato de rosca para mostrar os percentuais
+# de cada forma de pagamento e o total de pedidos no centro.
 def gerar_grafico_formas_pagamento(df):
     pedidos_por_pagamento = df.groupby("forma_pagamento")["pedido"].count()
 
@@ -181,15 +181,22 @@ def gerar_grafico_formas_pagamento(df):
         rotulos_pagamento.append(f"{forma_pagamento}\n{quantidade} pedidos")
 
     fig, ax = plt.subplots(figsize=(8, 6))
+    # Deixo o meio aberto e posiciono os percentuais sobre as fatias.
     ax.pie(
         pedidos_por_pagamento.values,
         labels=rotulos_pagamento,
         autopct="%1.1f%%",
-        startangle=90
+        startangle=90,
+        pctdistance=0.79,
+        wedgeprops={"width": 0.42, "edgecolor": "white"}
     )
     ax.set_title("Formas de pagamento")
 
-    # Uso axis("equal") para manter o gráfico de pizza circular.
+    # Somo as contagens e mostro o total no espaço central.
+    total_pedidos = pedidos_por_pagamento.sum()
+    ax.text(0, 0, f"{total_pedidos}\npedidos", ha="center", va="center", fontsize=14)
+
+    # Uso axis("equal") para manter a rosca circular.
     ax.axis("equal")
 
     plt.tight_layout()
